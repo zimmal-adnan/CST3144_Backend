@@ -9,8 +9,8 @@ const { MongoClient, ObjectId } = require('mongodb');
 const app = express();
 const PORT = 3000;
 
-const uri = process.env.MONGODB_URI; //connection string from Atlas
-const client = new MongoClient(uri);
+const uri = process.env.MONGODB_URI; //Connection string from Atlas
+const client = new MongoClient(uri); //Create new MongoDB client
 let db;
 
 //Middleware
@@ -23,6 +23,7 @@ app.use((req, res, next) =>{
     console.log(`${chalk.yellow.bgBlack(req.method)}, ${chalk.red.bgBlack(req.hostname)}, ${req.path}, ${chalk.blueBright.bgBlack(req.time)}`);
     next();
 });
+
 
 //Static Images Middleware
 app.use(function(req, res, next) {
@@ -42,7 +43,8 @@ app.use(function(req, res, next) {
     });
 });
 
-//retrieves lesson information from the database
+
+//Retrieves lesson information from the database
 app.get('/lessons', async (req, res, next) => {
     try {
         const lessons = db.collection('lessons');
@@ -72,7 +74,8 @@ app.get('/lessons', async (req, res, next) => {
     }
 });
 
-//receives enrolment number from lesson id
+
+//Receives enrolment number from lesson id
 app.get("/enrolment/:id", async (req, res, next) => {
     try{
         const lessons = db.collection('lessons');
@@ -87,6 +90,8 @@ app.get("/enrolment/:id", async (req, res, next) => {
     }
 })
 
+
+//Retrives teacher information from the "teachers" collection
 app.get("/teachers", async (req, res, next) => {
     try{
         const teacherCollection = db.collection('teachers');
@@ -100,11 +105,11 @@ app.get("/teachers", async (req, res, next) => {
 })
 
 
-
-app.get("/teachers/:id/lessons", async (req, res, next) => {
+//Retrieve all lessons taught by a specific teacher
+app.get("/teachers/:teacherId/lessons", async (req, res, next) => {
     try{
         const lessonCollection = db.collection('lessons');
-        const lessons = await lessonCollection.find({id: Number(req.params.id)}).toArray();
+        const lessons = await lessonCollection.find({teacherId: Number(req.params.teacherId)}).toArray();
 
         res.send(lessons)
     }
@@ -114,7 +119,7 @@ app.get("/teachers/:id/lessons", async (req, res, next) => {
 })
 
 
-//inserts order information to the collection
+//Inserts order information to the collection
 app.post('/orders', async (req, res, next) => {
     try {
         const result = await db.collection('order').insertOne(req.body);
@@ -124,14 +129,15 @@ app.post('/orders', async (req, res, next) => {
     }
 });
 
-//
+
+//Update lesson information in the database
 app.put('/lessons/:id', async (req, res, next) => {
     try {
         if (!ObjectId.isValid(req.params.id)) {
             return res.status(400).send({ msg: 'Invalid ObjectId' });
         }
 
-        const result = await db.collection('lessons').updateOne (
+        const result = await db.collection('lessons').updateOne(
             { _id: new ObjectId(req.params.id) },
             { $set: req.body }
         );
@@ -143,7 +149,6 @@ app.put('/lessons/:id', async (req, res, next) => {
 });
 
 
-
 //Error Handler Middleware
 app.use(function(req, res) {
     res.status(404);
@@ -151,6 +156,7 @@ app.use(function(req, res) {
 });
 
 
+//Starting the server
 async function startServer() {
     try {
         await client.connect();
