@@ -7,7 +7,7 @@ const cors = require('cors');
 const { MongoClient, ObjectId } = require('mongodb');
 
 const app = express();
-const PORT = 3000;
+const PORT = process.env.PORT || 3000;
 
 const uri = process.env.MONGODB_URI; //Connection string from Atlas
 const client = new MongoClient(uri); //Create new MongoDB client
@@ -163,8 +163,8 @@ async function startServer() {
         console.log('Connected successfully to MongoDB');
         db = client.db('webstore');
 
-        app.listen(PORT, () => {
-            console.log(chalk.green.bold(`Server is running on http://localhost:${PORT}`));
+        app.listen(PORT, '0.0.0.0', () => {
+            console.log(chalk.green.bold(`Server is running on ${PORT}`));
         });
     } catch (err) {
         console.error('Failed to start server:', err);
