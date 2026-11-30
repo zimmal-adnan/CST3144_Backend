@@ -5,7 +5,7 @@ const path = require('path');
 const fs = require('fs');
 const cors = require('cors');
 const { MongoClient, ObjectId } = require('mongodb');
-const apiRouter = require('./route/apiRouter');
+const apiRouter = require('./router/apiRouter');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
