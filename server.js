@@ -5,7 +5,7 @@ const path = require('path');
 const fs = require('fs');
 const cors = require('cors');
 const { MongoClient, ObjectId } = require('mongodb');
-const apiRouter = require('./routes/apiRouter');
+const apiRouter = require('./router/apiRouter');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -47,7 +47,6 @@ app.use(function(req, res, next) {
 });
 
 
-
 //Error Handler Middleware
 app.use(function(req, res) {
     res.status(404);
@@ -62,6 +61,7 @@ async function startServer() {
         console.log('Connected successfully to MongoDB');
         
         db = client.db('webstore');
+
         app.use('/', apiRouter(db));
 
         app.listen(PORT, '0.0.0.0', () => {
