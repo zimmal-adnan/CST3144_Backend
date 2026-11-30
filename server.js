@@ -5,7 +5,7 @@ const path = require('path');
 const fs = require('fs');
 const cors = require('cors');
 const { MongoClient, ObjectId } = require('mongodb');
-const apiRouter = require('./router/apiRouter');
+const apiRouter = require('./route/apiRouter');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -47,13 +47,6 @@ app.use(function(req, res, next) {
 });
 
 
-//Error Handler Middleware
-app.use(function(req, res) {
-    res.status(404);
-    res.send("File not found!");
-});
-
-
 //Starting the server
 async function startServer() {
     try {
@@ -63,6 +56,14 @@ async function startServer() {
         db = client.db('webstore');
 
         app.use('/', apiRouter(db));
+
+        
+        //Error Handler Middleware
+        app.use(function(req, res) {
+            res.status(404);
+            res.send("File not found!");
+        });
+
 
         app.listen(PORT, '0.0.0.0', () => {
             console.log(chalk.green.bold(`Server is running on ${PORT}`));
